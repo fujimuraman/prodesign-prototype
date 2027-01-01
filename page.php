@@ -9,6 +9,8 @@ function render_page(string $p, bool $preview = false): ?string {
   $file = __DIR__ . "/$p.html";
   if (!isset(seo_pages()[$p]) || !is_file($file)) return null;
   $html = file_get_contents($file);
+  // 静的コピー用の記事リンク（post/<slug>/）を本番の正規形（/post/<slug>）に直す。export_static.php が書き出す時に元へ戻す
+  $html = preg_replace('#href="post/([\w-]+)/"#', 'href="/post/$1"', $html);
   $esc = fn(string $s) => str_replace(['\\', '$'], ['\\\\', '\\$'], $s);
   try {
     if ($p === 'news') {

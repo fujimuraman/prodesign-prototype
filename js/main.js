@@ -102,3 +102,33 @@ if (typeof window.gtag === 'function') {
     if (a) window.gtag('event', 'tel_click', { link_url: a.getAttribute('href'), transport_type: 'beacon' });
   });
 }
+
+// ===== 施工実績: カードを押すと写真を大きく表示（旧サイトの lightbox と同じ動き） =====
+const workCards = document.querySelectorAll('.work-card');
+if (workCards.length) {
+  const box = document.createElement('div');
+  box.className = 'lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.innerHTML = '<button type="button" class="lightbox__close" aria-label="閉じる">×</button><img class="lightbox__img" alt=""><p class="lightbox__cap"></p>';
+  document.body.appendChild(box);
+  const img = box.querySelector('img'), cap = box.querySelector('p'), closeBtn = box.querySelector('button');
+  let last = null;
+  const close = () => { box.classList.remove('is-open'); document.body.style.overflow = ''; if (last) last.focus({ preventScroll: true }); last = null; };
+  const open = (card) => {
+    const el = card.querySelector('.work-card__img');
+    const m = el && /url\(["']?(.*?)["']?\)/.exec(el.style.backgroundImage);
+    if (!m) return;
+    const title = card.querySelector('.work-card__title').textContent;
+    img.src = m[1]; img.alt = title; cap.textContent = title; last = card;
+    box.setAttribute('aria-label', title);
+    box.classList.add('is-open'); document.body.style.overflow = 'hidden'; closeBtn.focus();
+  };
+  workCards.forEach(card => {
+    card.tabIndex = 0;
+    card.addEventListener('click', (e) => { if (!e.target.closest('a')) open(card); });
+    card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === card) { e.preventDefault(); open(card); } });
+  });
+  box.addEventListener('click', close);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && box.classList.contains('is-open')) close(); });
+}

@@ -49,7 +49,10 @@
   .item .b { display:flex; gap:8px; }
   .preview { border:1px dashed #cfcdc7; padding:16px; background:var(--soft); min-height:80px; }
   .preview img { max-width:100%; height:auto; display:block; margin:10px 0; }
-  .thumb { max-width:260px; display:block; margin-top:10px; border:1px solid var(--line); }
+  .photos { display:flex; flex-wrap:wrap; gap:12px; margin-top:10px; }
+  .photo { width:150px; border:1px solid var(--line); padding:6px; font-size:12px; text-align:center; }
+  .photo img { width:100%; height:100px; object-fit:cover; display:block; margin-bottom:6px; }
+  .photo .btn { margin:4px 2px 0; }
   .hint { font-size:14px; color:var(--mute); }
   .hist { display:grid; grid-template-columns:100px 100px 1fr auto; gap:10px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); }
   @media (max-width:640px){ .hist { grid-template-columns:1fr; } }
@@ -139,17 +142,15 @@
         <h2 id="editTitle">新しい記事を書く</h2>
         <div class="msg" id="editMsg"></div>
         <input type="hidden" id="editSlug">
-        <label>タイトル <small>例：令和8年 9月 大仙市メーカー様に箔研磨装置を納入しました</small></label>
+        <label>タイトル <small>例：令和8年 9月 県南のメーカー様に箔研磨装置を納入しました</small></label>
         <input type="text" id="fTitle" placeholder="記事の見出し">
         <div class="row">
           <div><label>日付</label><input type="date" id="fDate"></div>
           <div><label>分類</label><select id="fCat"><option>お知らせ</option><option>実績</option><option>専門家支援</option><option>セミナー</option><option>メディア</option></select></div>
         </div>
-        <label>写真 <small>1枚（任意・4MBまで）。一覧と記事の先頭に表示されます</small></label>
-        <input type="file" id="fImage" accept="image/*">
-        <img id="fImageThumb" class="thumb" style="display:none" alt="">
-        <input type="hidden" id="fImageUrl">
-        <button class="btn link" id="btnImageClear" style="display:none">写真を外す</button>
+        <label>写真 <small>何枚でも選べます（任意）。<b>1枚目だけが一覧に出て</b>、2枚目からは記事を開いた時に本文の下に並びます。大きな写真は自動で小さくします</small></label>
+        <input type="file" id="fPhotos" accept="image/*" multiple>
+        <div class="photos" id="photoList"></div>
         <label>本文 <small>空行で段落が分かれます。「●」や「・」で始まる行は箇条書きになります</small></label>
         <textarea id="fBody" placeholder="本文を入力してください"></textarea>
         <label>プレビュー</label>
@@ -172,7 +173,7 @@
         <div class="actions">
           <button class="btn ghost" id="btnHistAdd">＋ 行を追加</button>
           <button class="btn primary" id="btnHistSave">この内容で公開する</button>
-          <span class="hint">例：年「2026.09」 和暦「令和8年」 内容「箔研磨装置納入（大仙市メーカー様）」</span>
+          <span class="hint">例：年「2026.09」 和暦「令和8年」 内容「箔研磨装置納入（県南のメーカー様）」</span>
         </div>
       </div>
     </section>
@@ -337,50 +338,78 @@ async function loadNews() {
     document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => editPost(posts[+b.dataset.edit]));
   } catch (e) { setMsg("newsMsg", "ng", e.message); $("newsList").innerHTML = ""; }
 }
+// 写真: photos[0] は一覧と記事の先頭、2枚目からは本文の末尾に「![写真](URL)」の行として保存する（入力欄には見せない）
+let photos = [];
+const photoSrc = (u) => /^(\/|https?:|images\/)/.test(u) ? u : "images/news/" + u;
+function splitPhotos(body) {
+  const ps = body.replace(/\r\n/g, "\n").trim().split(/\n\s*\n/), imgs = []; let m;
+  while (ps.length && (m = /^!\[写真\]\(([^()\s]+)\)$/.exec(ps[ps.length - 1].trim()))) { imgs.unshift(m[1]); ps.pop(); }
+  return { text: ps.join("\n\n"), imgs };
+}
+const fullBody = () => [$("fBody").value.trim(), ...photos.slice(1).map(u => `![写真](${u})`)].join("\n\n");
+function renderPhotos() {
+  $("photoList").innerHTML = photos.map((u, i) => `<div class="photo"><img src="${esc(photoSrc(u))}" alt=""><div>${i ? "記事の中（" + (i + 1) + "枚目）" : "<b>一覧に出る写真</b>"}</div>${i ? `<button type="button" class="btn ghost sm" data-first="${i}">1枚目にする</button>` : ""}<button type="button" class="btn danger sm" data-off="${i}">外す</button></div>`).join("");
+  document.querySelectorAll("[data-first]").forEach(b => b.onclick = () => { photos.unshift(photos.splice(+b.dataset.first, 1)[0]); renderPhotos(); renderPreview(); });
+  document.querySelectorAll("[data-off]").forEach(b => b.onclick = () => { photos.splice(+b.dataset.off, 1); renderPhotos(); renderPreview(); });
+}
 function resetForm() {
   $("editTitle").textContent = "新しい記事を書く"; $("editSlug").value = ""; $("fTitle").value = ""; $("fCat").value = "お知らせ";
-  $("fDate").value = new Date().toISOString().slice(0, 10); $("fBody").value = ""; $("fImage").value = ""; $("fImageUrl").value = "";
-  $("fImageThumb").style.display = "none"; $("btnImageClear").style.display = "none"; $("btnDelete").style.display = "none"; setMsg("editMsg"); renderPreview();
+  $("fDate").value = new Date().toISOString().slice(0, 10); $("fBody").value = ""; photos = []; $("fPhotos").value = ""; renderPhotos();
+  $("btnDelete").style.display = "none"; setMsg("editMsg"); renderPreview();
 }
 function editPost(p) {
   resetForm();
   $("editTitle").textContent = "記事を編集"; $("editSlug").value = p.slug; $("fTitle").value = p.title;
   $("fDate").value = p.date.replace(/\./g, "-"); $("fCat").value = CATS.includes(p.category) ? p.category : "お知らせ";
-  $("fBody").value = p.body; $("fImageUrl").value = p.image || "";
-  if (p.image) { $("fImageThumb").src = p.image; $("fImageThumb").style.display = "block"; $("btnImageClear").style.display = "inline-block"; }
+  const sp = splitPhotos(p.body); $("fBody").value = sp.text; photos = (p.image ? [p.image] : []).concat(sp.imgs); renderPhotos();
   $("btnDelete").style.display = "inline-block"; showTab("edit"); renderPreview();
 }
 function mdPreview(md) {
   return md.trim().split(/\n\s*\n/).map(p => {
     const lines = p.trim().split("\n"); if (!lines[0]) return "";
     if (lines.every(l => /^\s*[-*・●]/.test(l))) return "<ul>" + lines.map(l => "<li>" + esc(l.replace(/^\s*[-*・●]\s*/, "")) + "</li>").join("") + "</ul>";
-    if (/^!\[.*?\]\((.*?)\)/.test(lines[0])) return lines[0].replace(/^!\[.*?\]\((.*?)\)/, '<img src="$1">');
-    return "<p>" + lines.map(esc).join("<br>") + "</p>";
+    return "<p>" + lines.map(l => esc(l).replace(/!\[.*?\]\((.*?)\)/g, '<img src="$1" alt="">')).join("<br>") + "</p>";
   }).join("");
 }
 function renderPreview() {
   const t = $("fTitle").value, d = $("fDate").value.replace(/-/g, "."), c = $("fCat").value;
-  $("fPreview").innerHTML = `<div class="hint">${esc(d)}　${esc(c)}</div><h3 style="margin:6px 0 12px">${esc(t) || "（タイトル）"}</h3>` + ($("fImageThumb").style.display !== "none" ? `<img src="${$("fImageThumb").src}">` : "") + mdPreview($("fBody").value);
+  $("fPreview").innerHTML = `<div class="hint">${esc(d)}　${esc(c)}</div><h3 style="margin:6px 0 12px">${esc(t) || "（タイトル）"}</h3>` + (photos[0] ? `<img src="${esc(photoSrc(photos[0]))}" alt="">` : "") + mdPreview($("fBody").value.trim() ? fullBody() : "");
 }
 ["fTitle", "fDate", "fCat", "fBody"].forEach(id => $(id).addEventListener("input", renderPreview));
-$("fImage").addEventListener("change", async () => {
-  const f = $("fImage").files[0]; if (!f) return;
-  if (f.size > 4 * 1024 * 1024) { alert("写真が大きすぎます（4MBまで）。スマホの写真は「小」サイズで送るか、縮小してください。"); $("fImage").value = ""; return; }
-  busy(true); setMsg("editMsg");
-  try {
-    const r = await fetch("/api/upload", { method: "POST", headers: { "content-type": f.type, "x-requested-with": "pd-admin" }, body: f, credentials: "same-origin" });
-    const j = await r.json(); if (!r.ok || !j.ok) throw new Error(j.error || "アップロードに失敗しました");
-    $("fImageUrl").value = j.url; $("fImageThumb").src = j.url; $("fImageThumb").style.display = "block"; $("btnImageClear").style.display = "inline-block"; renderPreview();
-  } catch (e) { setMsg("editMsg", "ng", e.message); $("fImage").value = ""; } finally { busy(false); }
+// 写真は長い辺 1600px までの JPEG に縮小してから送る（スマホの写真は4MBを超えるため）。小さい写真はそのまま送る
+async function shrinkImage(f) {
+  if (f.size <= 4 * 1024 * 1024 && f.type === "image/gif") return f;
+  let bmp;
+  try { bmp = await createImageBitmap(f); } catch { throw new Error(`「${f.name}」は写真として読み取れませんでした。JPEG か PNG にしてからお試しください。`); }
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  if (k === 1 && f.size <= 1024 * 1024 && /^image\/(jpeg|png|webp)$/.test(f.type)) return f;
+  const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+  const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.imageSmoothingQuality = "high"; g.drawImage(bmp, 0, 0, cv.width, cv.height);
+  const out = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.85));
+  if (!out) throw new Error(`「${f.name}」を縮小できませんでした。`);
+  return out;
+}
+async function uploadImage(f) {
+  const b = await shrinkImage(f);
+  const r = await fetch("/api/upload", { method: "POST", headers: { "content-type": b.type, "x-requested-with": "pd-admin" }, body: b, credentials: "same-origin" });
+  const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || "アップロードに失敗しました");
+  return j.url;
+}
+$("fPhotos").addEventListener("change", async () => {
+  const files = [...$("fPhotos").files]; if (!files.length) return;
+  busy(true); setMsg("editMsg"); let n = 0, err = null;
+  for (const f of files) { try { photos.push(await uploadImage(f)); n++; } catch (e) { err = e; break; } }
+  $("fPhotos").value = ""; busy(false); renderPhotos(); renderPreview();
+  if (err) setMsg("editMsg", "ng", (n ? `${n}枚は追加できましたが、残りは追加できませんでした。\n` : "") + err.message);
+  else setMsg("editMsg", "ok", `写真を${n}枚追加しました。「この内容で公開する」を押すとサイトに出ます。`);
 });
-$("btnImageClear").onclick = () => { $("fImage").value = ""; $("fImageUrl").value = ""; $("fImageThumb").style.display = "none"; $("btnImageClear").style.display = "none"; renderPreview(); };
 $("btnNew").onclick = resetForm;
 $("btnSave").onclick = async () => {
-  const title = $("fTitle").value.trim(), date = $("fDate").value, category = $("fCat").value, body = $("fBody").value;
-  if (!title) return alert("タイトルを入力してください"); if (!date) return alert("日付を入力してください"); if (!body.trim()) return alert("本文を入力してください");
+  const title = $("fTitle").value.trim(), date = $("fDate").value, category = $("fCat").value, body = fullBody();
+  if (!title) return alert("タイトルを入力してください"); if (!date) return alert("日付を入力してください"); if (!$("fBody").value.trim()) return alert("本文を入力してください");
   busy(true); setMsg("editMsg");
   try {
-    const j = await api("/posts", { slug: $("editSlug").value, title, date, category, image: $("fImageUrl").value, body });
+    const j = await api("/posts", { slug: $("editSlug").value, title, date, category, image: photos[0] || "", body });
     $("editSlug").value = j.slug; $("btnDelete").style.display = "inline-block"; $("editTitle").textContent = "記事を編集";
     setMsg("editMsg", "ok", "公開しました。記事ページ: " + location.origin + "/post/" + j.slug);
   } catch (e) { setMsg("editMsg", "ng", e.message); } finally { busy(false); }

@@ -130,9 +130,14 @@ try {
   }
   if ($m === 'DELETE' && str_starts_with($route, '/posts/')) {
     $s = require_admin(); $slug = rawurldecode(substr($route, 7));
-    $cur = row('SELECT image FROM posts WHERE slug=?', [$slug]); if (!$cur) fail('記事が見つかりません', 404);
+    $cur = row('SELECT image, body FROM posts WHERE slug=?', [$slug]); if (!$cur) fail('記事が見つかりません', 404);
     q('DELETE FROM posts WHERE slug=?', [$slug]);
-    if ($cur['image'] && str_starts_with($cur['image'], $c['upload_url'] . '/')) { $f = $c['upload_dir'] . '/' . basename($cur['image']); if (is_file($f)) @unlink($f); }
+    // 記事で使っていた写真（表紙・本文）も消す。他の記事で使っている写真は残す
+    preg_match_all('#' . preg_quote($c['upload_url'], '#') . '/[\w.-]+#', $cur['image'] . ' ' . $cur['body'], $mm);
+    foreach (array_unique($mm[0]) as $u) {
+      if (row('SELECT slug FROM posts WHERE image=? OR instr(body, ?) > 0', [$u, $u])) continue;
+      $f = $c['upload_dir'] . '/' . basename($u); if (is_file($f)) @unlink($f);
+    }
     audit($s['email'], 'post.delete', $slug); json_out(['ok' => true]);
   }
   if ($m === 'POST' && $route === '/upload') {

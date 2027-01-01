@@ -103,9 +103,9 @@ if (typeof window.gtag === 'function') {
   });
 }
 
-// ===== 施工実績: カードを押すと写真を大きく表示（旧サイトの lightbox と同じ動き） =====
-const workCards = document.querySelectorAll('.work-card');
-if (workCards.length) {
+// ===== 写真を押すと大きく表示（施工実績のカード・ニュース記事の写真） =====
+const zoomTargets = document.querySelectorAll('.work-card, .article__hero, .article__body img');
+if (zoomTargets.length) {
   const box = document.createElement('div');
   box.className = 'lightbox';
   box.setAttribute('role', 'dialog');
@@ -115,19 +115,23 @@ if (workCards.length) {
   const img = box.querySelector('img'), cap = box.querySelector('p'), closeBtn = box.querySelector('button');
   let last = null;
   const close = () => { box.classList.remove('is-open'); document.body.style.overflow = ''; if (last) last.focus({ preventScroll: true }); last = null; };
-  const open = (card) => {
-    const el = card.querySelector('.work-card__img');
-    const m = el && /url\(["']?(.*?)["']?\)/.exec(el.style.backgroundImage);
-    if (!m) return;
-    const title = card.querySelector('.work-card__title').textContent;
-    img.src = m[1]; img.alt = title; cap.textContent = title; last = card;
-    box.setAttribute('aria-label', title);
+  const open = (el) => {
+    let src = el.src, title = '';
+    if (!src) {
+      const bg = el.querySelector('.work-card__img') || el;
+      const m = /url\(["']?(.*?)["']?\)/.exec(bg.style.backgroundImage);
+      if (!m) return;
+      src = m[1];
+      const t = el.querySelector('.work-card__title'); if (t) title = t.textContent;
+    }
+    img.src = src; img.alt = title || '写真'; cap.textContent = title; last = el;
+    box.setAttribute('aria-label', title || '写真');
     box.classList.add('is-open'); document.body.style.overflow = 'hidden'; closeBtn.focus();
   };
-  workCards.forEach(card => {
-    card.tabIndex = 0;
-    card.addEventListener('click', (e) => { if (!e.target.closest('a')) open(card); });
-    card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === card) { e.preventDefault(); open(card); } });
+  zoomTargets.forEach(el => {
+    el.tabIndex = 0;
+    el.addEventListener('click', (e) => { if (!e.target.closest('a')) open(el); });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === el) { e.preventDefault(); open(el); } });
   });
   box.addEventListener('click', close);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && box.classList.contains('is-open')) close(); });

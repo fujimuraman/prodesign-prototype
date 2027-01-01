@@ -1299,3 +1299,7 @@ main.page-main { padding: 140px 0; }
 .lightbox__img { width: min(100%, 1100px); height: 78vh; object-fit: contain; }
 .lightbox__cap { color: #fff; font-size: 15px; letter-spacing: 0.05em; text-align: center; margin: 0; }
 .lightbox__close { position: absolute; top: 12px; right: 16px; width: 48px; height: 48px; border: 0; background: none; color: #fff; font-size: 34px; line-height: 1; cursor: pointer; }
+
+/* ===== ニュース記事の本文の写真 ===== */
+.article__hero, .article__body img { cursor: zoom-in; }
+.article__body img { display: block; max-width: 100%; max-height: 80vh; width: auto; height: auto; margin: 32px auto; }

@@ -12,7 +12,7 @@
 index.html business.html works.html company.html news.html contact.html admin.html
 css/ js/ images/（images/icons/ も） templates/news_post.html templates/notfound.html
 .htaccess  api.php  page.php  post.php  lib.php  config.php  schema.sql
-seo.php  legacy.php  legacy_map.php  sitemap.php  feed.php  robots.txt  favicon.ico   ← 検索対策（下の「検索対策」参照）
+seo.php  legacy.php  legacy_map.php  sitemap.php  llms.php  feed.php  robots.txt  favicon.ico   ← 検索対策（下の「検索対策」参照）
 tools/import_seed.php  news/（初回移行用）  data_seed/history.json（初回移行用）
 ```
 置かないもの: `post/`（GitHub Pages 用の静的コピー）、`_*.py`、`*.md`、`config.local.php`、`.git`、`tools/` の `import_seed.php` 以外（検証用スクリプト）

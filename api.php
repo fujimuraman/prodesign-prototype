@@ -149,9 +149,17 @@ try {
     $s = require_admin();
     if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'pd-admin') fail('不正なリクエストです');
     $ct = strtolower(trim(explode(';', (string)($_SERVER['CONTENT_TYPE'] ?? ''))[0]));
+    $buf = null;
+    // 更新ページは写真を base64 の文字で送る。生のまま送ると、さくらの WAF が写真の中身を攻撃と間違えて 403 にすることがある（2027-01-01 に確認）
+    if ($ct === 'application/json') {
+      $j = json_decode((string)file_get_contents('php://input'), true);
+      $ct = is_string($j['type'] ?? null) ? strtolower($j['type']) : '';
+      $buf = is_string($j['data'] ?? null) ? base64_decode($j['data'], true) : false;
+      if ($buf === false) fail('画像ファイルとして読み取れませんでした');
+    }
     $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'][$ct] ?? null;
     if (!$ext) fail('画像は JPEG / PNG / GIF / WebP のみアップロードできます');
-    $buf = file_get_contents('php://input');
+    $buf ??= (string)file_get_contents('php://input');
     if (strlen($buf) > 4 * 1024 * 1024) fail('画像が大きすぎます（4MBまで）。縮小してからお試しください。');
     if (!@getimagesizefromstring($buf)) fail('画像ファイルとして読み取れませんでした');
     if (!is_dir($c['upload_dir'])) { @mkdir($c['upload_dir'], 0755, true); @file_put_contents($c['upload_dir'] . '/.htaccess', "php_flag engine off\nRemoveHandler .php .phtml .php3 .php4 .php5 .phar\n<FilesMatch \"\\.(php|phtml|phar|cgi|pl|py)$\">\nRequire all denied\n</FilesMatch>\n"); }

@@ -394,7 +394,9 @@ async function shrinkImage(f) {
 }
 async function uploadImage(f) {
   const b = await shrinkImage(f);
-  const r = await fetch("/api/upload", { method: "POST", headers: { "content-type": b.type, "x-requested-with": "pd-admin" }, body: b, credentials: "same-origin" });
+  // 生の写真だと、さくらの WAF が攻撃と間違えて止めることがあるので、base64 の文字にして送る
+  const data = await new Promise((ok, ng) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1] || ""); fr.onerror = () => ng(new Error(`「${f.name}」を読み取れませんでした。`)); fr.readAsDataURL(b); });
+  const r = await fetch("/api/upload", { method: "POST", headers: { "content-type": "application/json", "x-requested-with": "pd-admin" }, body: JSON.stringify({ type: b.type, data }), credentials: "same-origin" });
   const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || "アップロードに失敗しました");
   return j.url;
 }

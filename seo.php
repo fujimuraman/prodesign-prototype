@@ -101,7 +101,7 @@ function seo_org(): array {
       'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
       'opens' => '09:00', 'closes' => '17:00',
     ]],
-    'hasMap' => 'https://www.google.com/maps/search/?api=1&query=%E7%A7%8B%E7%94%B0%E7%9C%8C%E6%A8%AA%E6%89%8B%E5%B8%82%E5%A4%A7%E5%B1%8B%E5%AF%BA%E5%86%85%E5%AD%97%E5%A0%80%E3%83%8E%E5%86%8561',
+    'hasMap' => 'https://www.google.com/maps?cid=11996002645138721495',
     'contactPoint' => [[
       '@type' => 'ContactPoint', 'contactType' => 'customer service', 'telephone' => '+81-182-32-1121',
       'email' => 'info@prodesign.co.jp', 'areaServed' => 'JP', 'availableLanguage' => ['ja'],

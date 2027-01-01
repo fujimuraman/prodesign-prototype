@@ -5,10 +5,10 @@ $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $qs = (string)parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY);
 $root = __DIR__;
 
-// 0) 正規ホストへ統一（http→https、www あり→なし）。本番ドメインの Host で来た時だけ（テスト用。ローカルの 127.0.0.1 では素通し）
+// 0) 正規ホストへ統一（http→https、www あり→なし、さくらの初期ドメイン→正規ドメイン）。本番ドメインの Host で来た時だけ（テスト用。ローカルの 127.0.0.1 では素通し）
 $host = strtolower($_SERVER['HTTP_HOST'] ?? '');
 $https = (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') || !empty($_SERVER['HTTP_X_SAKURA_FORWARDED_FOR']) || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
-if ($host === 'www.prodesign.co.jp' || ($host === 'prodesign.co.jp' && !$https)) {
+if (str_ends_with($host, '.sakura.ne.jp') || $host === 'www.prodesign.co.jp' || ($host === 'prodesign.co.jp' && !$https)) {
   header('Location: https://prodesign.co.jp' . $_SERVER['REQUEST_URI'], true, 301); exit;
 }
 // 1) /index.html・/index.php → /

@@ -15,7 +15,7 @@ css/ js/ images/（images/icons/ も） templates/news_post.html templates/notfo
 seo.php  legacy.php  legacy_map.php  sitemap.php  llms.php  feed.php  robots.txt  favicon.ico   ← 検索対策（下の「検索対策」参照）
 tools/import_seed.php  news/（初回移行用）  data_seed/history.json（初回移行用）
 ```
-置かないもの: `post/`（GitHub Pages 用の静的コピー）、`_*.py`、`*.md`、`config.local.php`、`.git`、`tools/` の `import_seed.php` 以外（検証用スクリプト）
+置かないもの: `post/`（GitHub Pages 用の静的コピー）、`_*.py`、`*.md`、手元の `config.local.php`（本番には別の中身のものがある）、`.git`、`tools/` の `import_seed.php` 以外（検証用スクリプト）
 
 ※ リポジトリの `*.html` はプレビュー（GitHub Pages）用に `noindex` が入った静的コピーを兼ねています。本番では `.htaccess` が全ページを `page.php` に通し、head を本番用（noindex なし）に差し替えて出すので、**そのままアップロードして構いません**。ただし `.htaccess` を置き忘れると noindex のまま公開されるので、設置後に必ず `python tools/check_seo.py https://prodesign.co.jp` で確認します（下記）。
 
@@ -23,7 +23,7 @@ tools/import_seed.php  news/（初回移行用）  data_seed/history.json（初�
 1. **旧サイトのバックアップ**: コントロールパネル → バックアップ、または FTP で `www/` を丸ごとダウンロード
 2. **旧サイトを退避**: `www/` の WordPress 一式を `www/old/` などに移動（`https://prodesign.co.jp/old/` で見られる状態にしておく）。WordPress の `.htaccess` は必ず外す
 3. **新サイトをアップロード**: 上記ファイルを `www/` 直下へ
-4. **`config.php` を確認**: `allowed_emails`（登録を許可するメール）、`from_email`（info@prodesign.co.jp）、`dev_mail => false`
+4. **設定**: `config.php` は `from_email`（info@prodesign.co.jp）と `dev_mail => false` を確認。登録を許可するメールはサーバー上の `config.local.php` に `return ['allowed_emails' => ['…']];` と書く（リポジトリが公開のため、ここには載せない）
 5. **書き込み権限**: `www/data/` と `www/uploads/` は PHP が自動作成します。作成されない場合は手動で作り、パーミッション 705 または 755
 6. **初回移行**（旧ニュース25件と事業実績17件を取り込む）: SSH で `php tools/import_seed.php` を実行。SSH が使えない場合はブラウザで `https://prodesign.co.jp/tools/import_seed.php` を一度だけ開く（実行後、`tools/` フォルダは削除する）
 7. **動作確認**: `https://prodesign.co.jp/` `/news.html` `/company.html` `/post/2024-02-22-878` `/admin`
@@ -70,4 +70,4 @@ tools/import_seed.php  news/（初回移行用）  data_seed/history.json（初�
 php tools/import_seed.php
 php -S 127.0.0.1:8790 _dev_router.php
 ```
-`config.local.php` に `'dev_mail' => true` を書くとメールを送らずに認証コードが画面に出る（本番には置かない）
+`config.local.php` に `'dev_mail' => true` を書くとメールを送らずに認証コードが画面に出る（本番には書かない）

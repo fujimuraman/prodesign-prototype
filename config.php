@@ -8,7 +8,8 @@ return [
   // 入れると本番の公開ページ（トップ〜お問い合わせ・記事・404）にだけ出る（更新ページ・API・プレビューには出ない）
   'ga4_id'         => '',
   // 登録を許可する管理者メール（ここに無いアドレスは登録できない）
-  'allowed_emails' => ['his-fujiwara@prodesign.co.jp', 'fujimuraman@gmail.com'],
+  // このリポジトリは公開なので、ここには書かない。サーバー上の config.local.php に 'allowed_emails' => [...] で書く
+  'allowed_emails' => [],
   // 認証メールの差出人（ドメインのメールアドレスにすると迷惑メール判定されにくい）
   'from_email'     => 'info@prodesign.co.jp',
   'from_name'      => 'ProDesign 更新ページ',

@@ -21,6 +21,12 @@ CREATE TABLE IF NOT EXISTS codes (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_codes_email ON codes(email, purpose);
+CREATE TABLE IF NOT EXISTS code_sends (   -- 認証コードを送った記録（回数制限用。1日より古いものは消す）
+  email TEXT NOT NULL,
+  purpose TEXT NOT NULL,
+  at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_code_sends ON code_sends(email, purpose, at);
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash TEXT PRIMARY KEY,
   admin_id INTEGER NOT NULL,

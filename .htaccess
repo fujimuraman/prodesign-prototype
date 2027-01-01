@@ -20,6 +20,10 @@ ErrorDocument 404 /legacy.php
   RewriteCond %{HTTP:X-Sakura-Forwarded-For} !^$
   RewriteRule ^ - [E=PD_HTTPS:1]
 
+  # さくらの初期ドメイン（https が使えず、更新ページが暗号化なしで開いてしまう）→ 正規ドメインへ
+  RewriteCond %{HTTP_HOST} \.sakura\.ne\.jp$ [NC]
+  RewriteRule ^ https://prodesign.co.jp%{REQUEST_URI} [R=301,L]
+
   # www あり → なし
   RewriteCond %{HTTP_HOST} ^www\.prodesign\.co\.jp$ [NC]
   RewriteRule ^ https://prodesign.co.jp%{REQUEST_URI} [R=301,L]

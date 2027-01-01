@@ -27,6 +27,7 @@ try {
     if ($e = valid_password($b['password'] ?? null)) fail($e);
     $ex = row('SELECT id, active FROM admins WHERE email=?', [$email]);
     if ($ex && (int)$ex['active']) fail('このメールアドレスは登録済みです。ログインしてください。');
+    limit_code($email, 'register');
     $hash = password_hash($b['password'], PASSWORD_DEFAULT);
     if ($ex) q('UPDATE admins SET pass_hash=?, updated_at=? WHERE id=?', [$hash, time(), $ex['id']]);
     else q('INSERT INTO admins(email,pass_hash,active,created_at,updated_at) VALUES(?,?,0,?,?)', [$email, $hash, time(), time()]);
@@ -55,6 +56,7 @@ try {
     q('UPDATE admins SET failed_count=0, locked_until=0 WHERE id=?', [$a['id']]);
     $trust = get_session('trust');
     if ($trust && (int)$trust['admin_id'] === (int)$a['id']) { create_session((int)$a['id']); audit($email, 'login.trusted'); json_out(['ok' => true, 'user' => ['email' => $email]]); }
+    limit_code($email, 'login');
     $code = issue_code($email, 'login'); [$sub, $txt] = code_mail('ログイン', $code);
     $dev = send_mail($email, $sub, $txt); audit($email, 'login.code_sent');
     json_out(['ok' => true, 'next' => 'code'] + ($dev ? ['devCode' => $code] : []));
@@ -70,6 +72,8 @@ try {
   if ($m === 'POST' && $route === '/auth/logout') { destroy_session(); json_out(['ok' => true]); }
   if ($m === 'POST' && $route === '/auth/forgot') {
     $b = read_json(); $email = norm_email($b['email'] ?? '');
+    if (!valid_email($email)) fail('メールアドレスの形式が正しくありません');
+    limit_code($email, 'reset'); // 登録の有無に関わらず同じ制限をかける（登録済みかどうかを悟らせない）
     $a = row('SELECT id FROM admins WHERE email=? AND active=1', [$email]); $devCode = null;
     if ($a) { $code = issue_code($email, 'reset'); [$sub, $txt] = code_mail('パスワード再設定', $code); if (send_mail($email, $sub, $txt)) $devCode = $code; audit($email, 'reset.request'); }
     json_out(['ok' => true, 'next' => 'code'] + ($devCode ? ['devCode' => $devCode] : []));
@@ -100,6 +104,7 @@ try {
     if ($new === $a['email']) fail('現在と同じメールアドレスです');
     if (!password_verify((string)($b['password'] ?? ''), $a['pass_hash'])) fail('パスワードが違います', 401);
     if (row('SELECT id FROM admins WHERE email=?', [$new])) fail('そのメールアドレスは既に使われています');
+    limit_code($a['email'], 'change_email');
     $code = issue_code($a['email'], 'change_email', ['newEmail' => $new]); [$sub, $txt] = code_mail('メールアドレス変更', $code);
     $dev = send_mail($new, $sub, $txt . "\n\n（新しいメールアドレス {$new} に届いています）"); audit($a['email'], 'email.change_request', $new);
     json_out(['ok' => true, 'next' => 'code'] + ($dev ? ['devCode' => $code] : []));
@@ -170,5 +175,5 @@ try {
   fail('Not found', 404);
 } catch (Throwable $e) {
   error_log('API error ' . $route . ': ' . $e->getMessage());
-  fail($e instanceof RuntimeException ? $e->getMessage() : 'サーバーエラーが発生しました', 500);
+  fail($e instanceof UserMessage ? $e->getMessage() : 'サーバーエラーが発生しました', 500);
 }

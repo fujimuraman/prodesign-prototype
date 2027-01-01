@@ -77,7 +77,8 @@ def main():
     sample = ['/', '/company/', '/post-878/', '/business.html', '/post/2024-02-22-878', '/?p=878']
     if LOCAL:
         cases = [('http + wwwなし', {'Host': 'prodesign.co.jp'}), ('http + wwwあり', {'Host': 'www.prodesign.co.jp'}),
-                 ('https + wwwあり', {'Host': 'www.prodesign.co.jp', 'X-Forwarded-Proto': 'https'})]
+                 ('https + wwwあり', {'Host': 'www.prodesign.co.jp', 'X-Forwarded-Proto': 'https'}),
+                 ('さくらの初期ドメイン', {'Host': 'example.sakura.ne.jp'})]
         for name, hd in cases:
             for p in sample:
                 st, loc, _ = get(p, hd)

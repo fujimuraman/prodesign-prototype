@@ -1,6 +1,7 @@
 <?php
 // 共通ライブラリ（PHP 8.x / SQLite / mail()）
 declare(strict_types=1);
+ini_set('display_errors', '0'); // エラーの中身は画面に出さず、サーバーの記録にだけ残す
 mb_internal_encoding('UTF-8');
 date_default_timezone_set('Asia/Tokyo');
 require_once __DIR__ . '/seo.php';
@@ -53,6 +54,17 @@ function allowed_email(string $e): bool { return in_array($e, array_map('norm_em
 function client_ua(): string { return mb_substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 200); }
 
 // ---------- 認証コード ----------
+/** 認証コードを送る回数の制限（迷惑メール化と総当たりを防ぐ）。上限を超えたら 429。
+ *  用途ごとに数えるので、他人が「パスワードを忘れた方」を連打しても、本人のログイン用コードは止まらない */
+function limit_code(string $email, string $purpose): void {
+  [$gap, $perHour, $perDay] = ['login' => [0, 10, 30], 'change_email' => [0, 5, 10]][$purpose] ?? [60, 5, 10];
+  $now = time();
+  q('DELETE FROM code_sends WHERE at < ?', [$now - 86400]);
+  $r = row('SELECT COUNT(*) AS d, COALESCE(SUM(at > ?), 0) AS h, COALESCE(MAX(at), 0) AS last FROM code_sends WHERE email=? AND purpose=?', [$now - 3600, $email, $purpose]);
+  if ((int)$r['d'] >= $perDay || (int)$r['h'] >= $perHour) { audit($email, 'code.limited', $purpose); fail('認証コードの送信回数が上限に達しました。時間をおいてからお試しください。', 429); }
+  if ($now - (int)$r['last'] < $gap) fail('認証コードは送信したばかりです。1分ほど待ってからお試しください。', 429);
+  q('INSERT INTO code_sends(email,purpose,at) VALUES(?,?,?)', [$email, $purpose, $now]);
+}
 function issue_code(string $email, string $purpose, ?array $payload = null): string {
   $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
   q('DELETE FROM codes WHERE email=? AND purpose=?', [$email, $purpose]);
@@ -104,6 +116,8 @@ function audit(?string $email, string $action, $detail = null): void {
 }
 
 // ---------- メール ----------
+/** 画面にそのまま見せてよいエラー。これ以外の例外（DB のエラー等）は決まった文だけを返す */
+final class UserMessage extends RuntimeException {}
 function send_mail(string $to, string $subject, string $text): bool {
   $c = cfg();
   if (!empty($c['dev_mail'])) {
@@ -113,7 +127,7 @@ function send_mail(string $to, string $subject, string $text): bool {
   $from = $c['from_email'];
   $headers = 'From: ' . mb_encode_mimeheader($c['from_name'], 'UTF-8') . " <$from>\r\n" . "Reply-To: $from\r\n" . "MIME-Version: 1.0\r\n" . "Content-Type: text/plain; charset=UTF-8\r\n" . "Content-Transfer-Encoding: 8bit\r\n" . "X-Mailer: PHP/" . PHP_VERSION;
   $ok = @mail($to, mb_encode_mimeheader($subject, 'UTF-8'), $text, $headers, '-f' . $from);
-  if (!$ok) throw new RuntimeException('メールの送信に失敗しました。しばらくしてからもう一度お試しください。');
+  if (!$ok) throw new UserMessage('メールの送信に失敗しました。しばらくしてからもう一度お試しください。');
   return false;
 }
 function code_mail(string $purposeLabel, string $code): array {

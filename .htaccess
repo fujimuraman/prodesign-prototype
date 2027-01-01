@@ -1,6 +1,7 @@
 # ProDesign 公式サイト（さくらのレンタルサーバー / Apache）
 # ここを変えたら _dev_router.php も同じ順番・同じ内容に揃え、tools/test_redirects.py で検証すること
-Options -Indexes
+# MultiViews が有効だと /post/記事名 が post.php に直接つながって 404 になる（2027-01-01 本番で確認）
+Options -Indexes -MultiViews
 AddDefaultCharset UTF-8
 
 # 404 は legacy.php が受ける（旧URLなら 301 転送、該当なしなら 404 ページを 404 ステータスで返す）

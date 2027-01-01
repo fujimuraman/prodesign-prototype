@@ -155,8 +155,13 @@ function img_url(?string $image): string {
   return 'images/news/' . $image;
 }
 function all_posts(): array { return rows('SELECT slug,title,date,category,image,body,created_at,updated_at FROM posts ORDER BY date DESC, slug DESC'); }
+/** 写真の <img>（背景画像だと検索や AI に拾われないので <img> で出す。見た目は CSS の object-fit で同じ） */
+function photo_img(string $class, string $src, string $alt, bool $lazy = true): string {
+  $sz = local_image_size($src);
+  return '<img class="' . $class . '" src="' . h($src) . '" alt="' . h($alt) . '"' . ($sz ? ' width="' . $sz[0] . '" height="' . $sz[1] . '"' : '') . ($lazy ? ' loading="lazy"' : '') . ' decoding="async">';
+}
 function news_card(array $p): string {
-  $img = $p['image'] ? '<div class="news-card__img" role="img" aria-label="' . h($p['title']) . '" style="background-image:url(\'' . h(img_url($p['image'])) . '\');"></div>' : '<div class="news-card__img news-card__img--placeholder"></div>';
+  $img = $p['image'] ? photo_img('news-card__img', img_url($p['image']), $p['title']) : '<div class="news-card__img news-card__img--placeholder"></div>';
   return '      <a href="/post/' . h($p['slug']) . '" class="news-card">' . "\n        $img\n" .
     '        <div class="news-card__body">' . "\n" . '          <div class="news-card__meta">' . "\n" .
     '            <time class="news-card__date" datetime="' . h(substr(post_date_iso($p), 0, 10)) . '">' . h($p['date']) . '</time>' . "\n" . '            <span class="news-card__cat">' . h($p['category']) . '</span>' . "\n" . '          </div>' . "\n" .

@@ -13,7 +13,7 @@ function render_post(string $slug, bool $preview = false): array {
     return [404, strtr($tpl, ['{{TITLE}}' => '記事が見つかりません', '{{DATE}}' => '', '{{DATE_ISO}}' => '', '{{CAT}}' => 'NEWS', '{{HERO}}' => '', '{{BODY}}' => '<p>この記事は削除されたか、URLが間違っています。</p>'])];
   }
   $img = img_url($p['image']);
-  $hero = $img ? '<div class="article__hero" role="img" aria-label="' . h($p['title']) . '" style="background-image:url(\'' . h($img) . '\');"></div>' : '';
+  $hero = $img ? photo_img('article__hero', $img, $p['title'], false) : '';
   $tpl = seo_apply($tpl, seo_head('post', ['post' => $p], $preview));
   return [200, strtr($tpl, ['{{TITLE}}' => h($p['title']), '{{DATE}}' => h($p['date']), '{{DATE_ISO}}' => h(substr(post_date_iso($p), 0, 10)), '{{CAT}}' => h($p['category']), '{{HERO}}' => $hero, '{{BODY}}' => md_to_html($p['body'])])];
 }

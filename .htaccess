@@ -49,10 +49,11 @@ ErrorDocument 404 /legacy.php
   # ---- 6) サイトマップ・フィード
   RewriteRule ^sitemap\.xml$ sitemap.php [L]
   RewriteRule ^feed\.xml$ feed.php [L]
+  RewriteRule ^llms\.txt$ llms.php [L]
 
   # ---- 7) 各ページ（page.php が head を本番用に差し替え、DBの内容を差し込む）
   RewriteRule ^$ page.php?p=index [L]
-  RewriteRule ^(business|works|company|news|contact)\.html$ page.php?p=$1 [L]
+  RewriteRule ^(business|works|company|news|faq|contact)\.html$ page.php?p=$1 [L]
 
   # ---- 8) 更新ページ（拡張子なしでもOK）
   RewriteRule ^admin/?$ admin.html [L]

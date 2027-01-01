@@ -1303,3 +1303,20 @@ main.page-main { padding: 140px 0; }
 /* ===== ニュース記事の本文の写真 ===== */
 .article__hero, .article__body img { cursor: zoom-in; }
 .article__body img { display: block; max-width: 100%; max-height: 80vh; width: auto; height: auto; margin: 32px auto; }
+
+/* ===== 写真を <img> で出す（見た目は背景画像の時と同じ） ===== */
+img.work-card__img, img.news-card__img, img.article__hero, img.recent-works__img { display: block; width: 100%; height: auto; object-fit: cover; object-position: center; }
+
+/* ===== プロデザインとは（トップ）・よくあるご質問 ===== */
+.about { padding: 120px 0; background: var(--c-bg-soft); }
+.about__text { font-size: 16px; font-weight: 300; line-height: 2.1; color: var(--c-text-soft); max-width: 860px; margin-bottom: 48px; }
+.about__links { display: flex; flex-wrap: wrap; gap: 16px 40px; margin-top: 40px; }
+.about__links a, .faq__links a { font-size: 14px; color: var(--c-accent); border-bottom: 1px solid currentColor; }
+.faq { max-width: 880px; }
+.faq__item { padding: 44px 0; border-bottom: 1px solid var(--c-line); }
+.faq__item:first-child { padding-top: 0; }
+.faq__q { font-family: var(--f-serif); font-size: clamp(19px, 2.2vw, 24px); font-weight: 400; line-height: 1.6; margin-bottom: 18px; }
+.faq__a p { font-size: 15px; font-weight: 300; line-height: 2.1; color: var(--c-text-soft); }
+.faq__a p + p { margin-top: 12px; }
+.faq__links { margin-top: 14px; }
+@media (max-width: 768px) { .about { padding: 80px 0; } .faq__item { padding: 32px 0; } }

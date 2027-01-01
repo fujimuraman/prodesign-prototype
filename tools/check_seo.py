@@ -130,6 +130,14 @@ def check_page(path, kind, doc, where, expect_noindex=False):
         if not bc or len(bc.get('itemListElement', [])) < 2: err(where, 'BreadcrumbList が無い')
         elif bc['itemListElement'][-1].get('item') != want: err(where, 'パンくずの最後が自分のURLでない')
     if kind == 'business' and len(by.get('Service', [])) != 3: err(where, 'Service が3つ無い')
+    if kind == 'faq':
+        qs = ((by.get('FAQPage') or [{}])[0]).get('mainEntity', [])
+        seen = [htmlmod.unescape(x) for x in re.findall(r'<h2 class="faq__q">(.*?)</h2>', body)]
+        if not qs or [q.get('name') for q in qs] != seen: err(where, 'FAQ の構造化データが画面の質問と一致しない')
+        if any(not q['acceptedAnswer']['text'] for q in qs): err(where, 'FAQ の答えが空')
+    if kind == 'works':
+        il = (by.get('ItemList') or [{}])[0]
+        if il.get('numberOfItems', 0) < 16: err(where, '施工実績の ItemList が足りない')
     if kind == 'post':
         a = (by.get('Article') or [None])[0]
         if not a: err(where, 'Article が無い')
@@ -156,7 +164,7 @@ def check_page(path, kind, doc, where, expect_noindex=False):
 
 
 def main():
-    pages = [('/', 'index'), ('/business.html', 'business'), ('/works.html', 'works'), ('/company.html', 'company'), ('/news.html', 'news'), ('/contact.html', 'contact')]
+    pages = [('/', 'index'), ('/business.html', 'business'), ('/works.html', 'works'), ('/company.html', 'company'), ('/news.html', 'news'), ('/faq.html', 'faq'), ('/contact.html', 'contact')]
     # ---- sitemap
     st, sm, hd = fetch('/sitemap.xml')
     locs = []
@@ -213,6 +221,8 @@ def main():
             if n == 0: warn('feed.xml', '記事が0件')
         except Exception as e:
             err('feed.xml', 'XML として不正: %s' % e)
+    st, lt, hd = fetch('/llms.txt')
+    if st != 200 or not lt.startswith('# 株式会社プロデザイン') or lt.count('### ') < 10: err('llms.txt', '出ていない/中身が足りない（status %s）' % st)
     st, rb, _ = fetch('/robots.txt')
     if st != 200: err('robots.txt', 'status %s' % st)
     else:

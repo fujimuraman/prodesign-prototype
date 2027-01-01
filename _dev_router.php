@@ -22,11 +22,12 @@ if (preg_match('#^/post/([\w-]+)$#', $uri, $m)) { $_GET['slug'] = $m[1]; require
 // 5) API
 if (preg_match('#^/api/(.*)$#', $uri, $m)) { $_GET['r'] = $m[1]; require "$root/api.php"; return true; }
 // 6) サイトマップ・フィード
+if ($uri === '/llms.txt') { require "$root/llms.php"; return true; }
 if ($uri === '/sitemap.xml') { require "$root/sitemap.php"; return true; }
 if ($uri === '/feed.xml') { require "$root/feed.php"; return true; }
 // 7) 各ページ（head の差し替え＋DBの内容の差し込み）
 if ($uri === '/') { $_GET['p'] = 'index'; require "$root/page.php"; return true; }
-if (preg_match('#^/(business|works|company|news|contact)\.html$#', $uri, $m)) { $_GET['p'] = $m[1]; require "$root/page.php"; return true; }
+if (preg_match('#^/(business|works|company|news|faq|contact)\.html$#', $uri, $m)) { $_GET['p'] = $m[1]; require "$root/page.php"; return true; }
 // 8) 更新ページ
 if ($uri === '/admin' || $uri === '/admin/') { readfile("$root/admin.html"); return true; }
 // 9) 旧サイトの /news/ 以下・/post/ 以下（実在フォルダと名前が重なるので先に legacy.php へ）

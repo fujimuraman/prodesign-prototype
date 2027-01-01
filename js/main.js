@@ -116,15 +116,10 @@ if (zoomTargets.length) {
   let last = null;
   const close = () => { box.classList.remove('is-open'); document.body.style.overflow = ''; if (last) last.focus({ preventScroll: true }); last = null; };
   const open = (el) => {
-    let src = el.src, title = '';
-    if (!src) {
-      const bg = el.querySelector('.work-card__img') || el;
-      const m = /url\(["']?(.*?)["']?\)/.exec(bg.style.backgroundImage);
-      if (!m) return;
-      src = m[1];
-      const t = el.querySelector('.work-card__title'); if (t) title = t.textContent;
-    }
-    img.src = src; img.alt = title || '写真'; cap.textContent = title; last = el;
+    const pic = el.matches('img') ? el : el.querySelector('.work-card__img');
+    if (!pic) return;
+    const src = pic.src, t = el.querySelector('.work-card__title'), title = t ? t.textContent : '';
+    img.src = src; img.alt = pic.alt || title || '写真'; cap.textContent = title; last = el;
     box.setAttribute('aria-label', title || '写真');
     box.classList.add('is-open'); document.body.style.overflow = 'hidden'; closeBtn.focus();
   };

@@ -20,7 +20,7 @@ function seo_pages(): array {
     'index' => [
       'path'  => '/',
       'name'  => 'ホーム',
-      'title' => '株式会社プロデザイン（ProDesign）｜自動機・治具の設計製作、機械設計のアウトソーシング、コンサルティング｜秋田県横手市',
+      'title' => '株式会社プロデザイン（ProDesign）｜自動機・治具の設計製作と機械設計｜秋田県横手市',
       'desc'  => '株式会社プロデザイン（ProDesign）は秋田県横手市の機械設計・製造会社です。御社だけの完全オーダーメイド自動機・省力化機や治具の設計製作から、機械設計業務のアウトソーシング、ものづくり企業へのコンサルティングまで一貫して対応します。',
       'type'  => 'WebPage', 'hero' => 'images/slide01.jpg',
     ],
@@ -52,6 +52,13 @@ function seo_pages(): array {
       'desc'  => '株式会社プロデザイン（秋田県横手市）のニュース。完全オーダーメイド自動機・装置の納入実績、ものづくり企業への専門家支援の活動報告、プロデザインからのお知らせを掲載しています。',
       'type'  => 'CollectionPage', 'hero' => 'images/slide02.jpg',
     ],
+    'faq' => [
+      'path'  => '/faq.html',
+      'name'  => 'よくあるご質問',
+      'title' => 'よくあるご質問｜株式会社プロデザイン（ProDesign）秋田県横手市の自動機・機械設計',
+      'desc'  => '株式会社プロデザイン（秋田県横手市）によくいただくご質問。つくれる装置、機械設計だけのご依頼、費用（機械設計は1時間3,800円）、納期、対応地域、コンサルティングの内容、お問い合わせの方法にお答えします。',
+      'type'  => 'FAQPage', 'hero' => 'images/slide03.jpg',
+    ],
     'contact' => [
       'path'  => '/contact.html',
       'name'  => 'お問い合わせ',
@@ -69,12 +76,16 @@ function seo_org(): array {
     '@type' => ['Organization', 'LocalBusiness'],
     '@id' => $u . '/#organization',
     'name' => '株式会社プロデザイン',
-    'alternateName' => ['ProDesign', 'プロデザイン'],
+    'alternateName' => ['ProDesign', 'プロデザイン', '㈱プロデザイン'],
     'legalName' => '株式会社プロデザイン',
     'url' => $u . '/',
     'logo' => ['@type' => 'ImageObject', '@id' => $u . '/#logo', 'url' => $u . '/images/logo.png', 'width' => 800, 'height' => 200, 'caption' => '株式会社プロデザイン（ProDesign）'],
     'image' => $u . '/images/ogp.png',
-    'description' => '機械設計業務のアウトソーシング、オーダーメイドの自動機・省力化機の設計製造、企業コンサルティング',
+    'description' => '秋田県横手市の機械設計・製造会社。機械設計業務のアウトソーシング、オーダーメイドの自動機・省力化機・治具の設計製造、企業コンサルティングを行う。',
+    'disambiguatingDescription' => '秋田県横手市の機械設計・製造会社（自動機・治具）。同じ名前の保険代理店や広告デザイン会社とは別の会社。',
+    'slogan' => '世の中にない完全オーダーメイドの自動機を設計製造します',
+    'knowsAbout' => ['自動機', '省力化装置', '治具', '機械設計', '製造現場の自動化', '原価低減', '生産性改善'],
+    'sameAs' => ['https://www.ipros.com/company/detail/2097555/'],
     'telephone' => '+81-182-32-1121',
     'faxNumber' => '+81-182-32-1145',
     'email' => 'info@prodesign.co.jp',
@@ -116,7 +127,24 @@ function seo_services(): array {
   return array_map(fn($x) => [
     '@type' => 'Service', '@id' => $u . '/business.html#' . $x[0], 'name' => $x[1], 'serviceType' => $x[1],
     'description' => $x[2], 'url' => $u . '/business.html#' . $x[0], 'provider' => $org, 'areaServed' => $area,
-  ], $s);
+  ] + ($x[0] === 'design' ? ['offers' => ['@type' => 'Offer', 'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'price' => 3800, 'priceCurrency' => 'JPY', 'unitCode' => 'HUR', 'unitText' => '時間']]] : []), $s);
+}
+/** よくあるご質問: faq.html の中身から [質問, 答え] を読む（画面の文と構造化データを必ず一致させるため） */
+function seo_faq(): array {
+  $t = (string)@file_get_contents(__DIR__ . '/faq.html');
+  preg_match_all('#<h2 class="faq__q">(.*?)</h2>\s*<div class="faq__a">(.*?)</div>#su', $t, $m, PREG_SET_ORDER);
+  $txt = fn(string $s) => trim(html_entity_decode(strip_tags(str_replace('</p><p>', ' ', $s)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+  return array_map(fn($x) => [$txt($x[1]), $txt($x[2])], $m);
+}
+/** 施工実績: works.html のカードから [装置名, お客様, 説明, 写真, 納入年] を読む（写真のあるもの＝装置とコンサルティング） */
+function seo_works(): array {
+  $t = (string)@file_get_contents(__DIR__ . '/works.html'); $out = [];
+  preg_match_all('#<article class="work-card">(.*?)</article>#su', $t, $m);
+  foreach ($m[1] as $c) {
+    $g = fn(string $re) => preg_match($re, $c, $x) ? trim(html_entity_decode(strip_tags($x[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8')) : '';
+    $out[] = ['name' => $g('#work-card__title">(.*?)</h3>#su'), 'client' => $g('#work-card__client">(.*?)</p>#su'), 'desc' => $g('#work-card__desc">(.*?)</p>#su'), 'img' => $g('#<img class="work-card__img" src="([^"]+)"#u'), 'year' => $g('#work-card__year">(\d{4})#u')];
+  }
+  return $out;
 }
 function seo_breadcrumb(array $items): array {
   $list = []; $i = 1;
@@ -207,6 +235,12 @@ function seo_head(string $key, array $ctx = [], bool $preview = false): string {
       $graph[] = $web;
     }
     if ($key === 'business') foreach (seo_services() as $s) $graph[] = $s;
+    if ($key === 'faq') $graph[count($graph) - 2]['mainEntity'] = array_map(fn($x) => ['@type' => 'Question', 'name' => $x[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $x[1]]], seo_faq());
+    if ($key === 'works') {
+      $i = 0; $list = [];
+      foreach (seo_works() as $w) if ($w['client'] !== '') $list[] = ['@type' => 'ListItem', 'position' => ++$i, 'item' => ['@type' => 'CreativeWork', 'name' => $w['name'], 'description' => $w['desc'], 'image' => $u . '/' . $w['img'], 'creator' => ['@id' => $u . '/#organization']] + ($w['year'] !== '' ? ['dateCreated' => $w['year']] : [])];
+      $graph[] = ['@type' => 'ItemList', '@id' => $canonical . '#works', 'name' => '機械設計・製造の実績', 'numberOfItems' => $i, 'itemListElement' => $list];
+    }
   }
   $o = SEO_START . "\n";
   $o .= '<title>' . h($title) . '</title>' . "\n";

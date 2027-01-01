@@ -14,6 +14,7 @@ $urls = [
   [$u . '/works.html',    $mt('works.html')],
   [$u . '/company.html',  $mt('company.html')],
   [$u . '/news.html',     max($mt('news.html'), $latest)],
+  [$u . '/faq.html',      $mt('faq.html')],
   [$u . '/contact.html',  $mt('contact.html')],
 ];
 foreach ($posts as $p) $urls[] = [$u . '/post/' . $p['slug'], post_modified_ts($p)];

@@ -140,3 +140,5 @@
 - サイト側: トップに「プロデザインとは」、`faq.html`（よくあるご質問。構造化データと llms.txt は自動で同じ文になる）、写真を背景画像から `<img>` に変更（画像検索・AI が読める）、会社の構造化データを詳しく（同名の別会社との区別、料金、実績一覧）、`/llms.txt`（Google は使わない。他の AI 用の補助）
 - サイトの外（効き目が大きい）: Google ビジネスプロフィールのオーナー確認、Search Console、Facebook の古い住所、県の企業紹介・イプロスのリンクと内容の更新
 - さくらのサーバーは学習用の収集（GPTBot・ClaudeBot・CCBot など）を 403 で断っている。検索・回答用（OAI-SearchBot・ChatGPT-User・Claude-SearchBot・Claude-User・PerplexityBot・Googlebot・bingbot）は通る
+- 2027-01-01 13:27 本番に反映（17ファイル）。全体検査 36ページ ALL OK・503 なし。直前の版は `www_old/_new_site_backup_0101c`
+- 学習用の収集を断っているのは、さくらのコントロールパネル「セキュリティ → ウェブサイトアクセス制御」の「AIデータスクレイパー: 制限する」（オンになっている）。変えるかはかおるの判断待ち

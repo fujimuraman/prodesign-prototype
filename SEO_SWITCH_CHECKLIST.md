@@ -142,3 +142,8 @@
 - さくらのサーバーは学習用の収集（GPTBot・ClaudeBot・CCBot など）を 403 で断っている。検索・回答用（OAI-SearchBot・ChatGPT-User・Claude-SearchBot・Claude-User・PerplexityBot・Googlebot・bingbot）は通る
 - 2027-01-01 13:27 本番に反映（17ファイル）。全体検査 36ページ ALL OK・503 なし。直前の版は `www_old/_new_site_backup_0101c`
 - 学習用の収集を断っているのは、さくらのコントロールパネル「セキュリティ → ウェブサイトアクセス制御」の「AIデータスクレイパー: 制限する」（オンになっている）。変えるかはかおるの判断待ち
+- 2027-01-01 かおるの指示で「AIデータスクレイパー」の制限を外した。GPTBot・ClaudeBot・CCBot・Bytespider・meta-externalagent とも 200 を確認
+- 2027-01-01 Search Console に `https://prodesign.co.jp/` を登録（かおるの Google アカウント・HTML ファイルで確認）。sitemap.xml 送信、トップと faq.html のインデックス登録をリクエスト済み
+- 着手時の記録（2026/10/01〜12/30）: 全体 53クリック・1,200表示・平均16位。「プロデザイン」4クリック・112表示・平均3.9位、「株式会社プロデザイン」1・38・3.9位、「pro design」2・16・7.8位
+- Google ビジネスプロフィール「㈱プロデザイン」は未登録ではなく、`ka...@gmail.com` が管理中。誰のアカウントか確認が必要。口コミ0、営業終了17:00（サイトは18:00）
+- Facebook ページ（prodesign.7354）は かおるのアカウントでは管理できない。住所が条里1丁目3-24 のまま、最後の投稿は 2019-07-23

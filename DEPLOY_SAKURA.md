@@ -9,7 +9,7 @@
 
 ## 置くファイル（このリポジトリの内容）
 ```
-index.html business.html works.html company.html news.html faq.html contact.html admin.html
+index.html business.html works.html company.html news.html faq.html contact.html admin.html google590805d529b572d8.html（Search Console の持ち主確認。消さない）
 css/ js/ images/（images/icons/ も） templates/news_post.html templates/notfound.html
 .htaccess  api.php  page.php  post.php  lib.php  config.php  schema.sql
 seo.php  legacy.php  legacy_map.php  sitemap.php  llms.php  feed.php  robots.txt  favicon.ico   ← 検索対策（下の「検索対策」参照）

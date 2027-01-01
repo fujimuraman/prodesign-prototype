@@ -264,9 +264,9 @@ function seo_head(string $key, array $ctx = [], bool $preview = false): string {
     $o .= '<meta name="twitter:description" content="' . h($desc) . '">' . "\n";
     $o .= '<meta name="twitter:image" content="' . h($ogImage) . '">' . "\n";
   }
-  $o .= '<link rel="icon" href="favicon.ico" sizes="48x48">' . "\n";
-  $o .= '<link rel="icon" type="image/png" sizes="192x192" href="images/icons/icon-192.png">' . "\n";
-  $o .= '<link rel="apple-touch-icon" sizes="180x180" href="images/icons/apple-touch-icon.png">' . "\n";
+  $o .= '<link rel="icon" href="favicon.ico?v=2" sizes="48x48">' . "\n";
+  $o .= '<link rel="icon" type="image/png" sizes="192x192" href="images/icons/icon-192.png?v=2">' . "\n";
+  $o .= '<link rel="apple-touch-icon" sizes="180x180" href="images/icons/apple-touch-icon.png?v=2">' . "\n";
   $o .= '<link rel="alternate" type="application/rss+xml" title="' . h($siteName) . ' ニュース" href="' . h($u . '/feed.xml') . '">' . "\n";
   $o .= '<link rel="preload" as="image" href="' . h($hero) . '"' . ($key === 'index' ? ' fetchpriority="high"' : '') . '>' . "\n";
   if ($graph) $o .= seo_jsonld($graph) . "\n";
